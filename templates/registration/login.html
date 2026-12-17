@@ -1,0 +1,25 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Accounting</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand"><span class="brand-mark" style="color:#fff">A</span> Accounting</div>
+    <h2>Sign in</h2>
+    {% if form.errors %}<ul class="messages"><li class="error">Your username and password didn't match. Please try again.</li></ul>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {% include "_field.html" with field=form.username %}
+      {% include "_field.html" with field=form.password %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary" type="submit">Sign in</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

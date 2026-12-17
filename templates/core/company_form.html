@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}New company{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>New company</h1><div class="sub">A default chart of accounts and the current fiscal year are created automatically.</div></div></div>
+<div class="card" style="max-width:900px">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="form-grid">
+      {% for field in form %}
+        {% if field.name == "address" %}{% include "_field.html" with wide=True %}{% else %}{% include "_field.html" %}{% endif %}
+      {% endfor %}
+    </div>
+    <div class="actions"><button class="btn btn-primary">Create company</button><a class="btn" href="{% url 'core:company_list' %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

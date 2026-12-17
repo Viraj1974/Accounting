@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ current_company.name }}</h1>
+    <div class="sub">{% if fiscal_year %}Fiscal year {{ fiscal_year }} · {{ fiscal_year.start_date|date:"d M Y" }} – {{ fiscal_year.end_date|date:"d M Y" }}{% else %}<span class="text-danger">No fiscal year set up for today. Add one in the admin site.</span>{% endif %}</div>
+  </div>
+  {% if can_post %}
+  <div class="actions">
+    <a class="btn btn-success" href="{% url 'cashbook:voucher_new' 'receipt' %}">+ Receipt</a>
+    <a class="btn btn-primary" href="{% url 'cashbook:voucher_new' 'payment' %}">+ Payment</a>
+    <a class="btn" href="{% url 'ledger:entry_new' %}">+ Journal</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="grid grid-4">
+  <div class="card stat"><div class="label">Cash &amp; bank</div><div class="value">{{ cash_total|money }}</div></div>
+  <div class="card stat"><div class="label">Income (this year)</div><div class="value">{{ income|money }}</div></div>
+  <div class="card stat"><div class="label">Expenses (this year)</div><div class="value">{{ expenses|money }}</div></div>
+  <div class="card stat {% if profit >= 0 %}good{% else %}bad{% endif %}"><div class="label">Net profit</div><div class="value">{{ profit|money }}</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card flush">
+    <div style="padding:1rem 1.25rem .25rem"><h2>Cash &amp; bank balances</h2></div>
+    <table class="table">
+      <thead><tr><th>Account</th><th class="num">Balance</th></tr></thead>
+      <tbody>
+      {% for acc, bal in cash_accounts %}
+        <tr><td><a href="{% url 'cashbook:cash_book' %}?account={{ acc.pk }}&date_from={{ fiscal_year.start_date|date:'Y-m-d' }}&date_to={% now 'Y-m-d' %}">{{ acc.name }}</a></td><td class="num">{{ bal|money }}</td></tr>
+      {% empty %}
+        <tr><td colspan="2" class="muted">No bank or cash accounts yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card flush">
+    <div style="padding:1rem 1.25rem .25rem; display:flex; justify-content:space-between">
+      <h2>Recent entries</h2>
+      {% if draft_count %}<a href="{% url 'ledger:entry_list' %}?status=draft" class="badge draft">{{ draft_count }} draft{{ draft_count|pluralize }}</a>{% endif %}
+    </div>
+    <table class="table">
+      <thead><tr><th>No.</th><th>Date</th><th>Narration</th></tr></thead>
+      <tbody>
+      {% for e in recent %}
+        <tr><td><a href="{% url 'ledger:entry_detail' e.pk %}">{{ e.number }}</a></td><td>{{ e.date|date:"d M Y" }}</td><td>{{ e.narration|truncatechars:45 }}</td></tr>
+      {% empty %}
+        <tr><td colspan="3" class="muted">No entries yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

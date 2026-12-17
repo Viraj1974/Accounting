@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}{{ entry }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ entry.get_voucher_type_display }} {{ entry }} <span class="badge {{ entry.status }}">{{ entry.get_status_display }}</span></h1>
+    <div class="sub">{{ entry.date|date:"l, d F Y" }}</div>
+  </div>
+  <div class="actions no-print">
+    {% if can_post and entry.is_editable %}
+      <a class="btn" href="{% url 'ledger:entry_edit' entry.pk %}">Edit</a>
+      <form class="inline" method="post" action="{% url 'ledger:entry_post' entry.pk %}">{% csrf_token %}<button class="btn btn-success">Post entry</button></form>
+      <form class="inline" method="post" action="{% url 'ledger:entry_delete' entry.pk %}" onsubmit="return confirm('Delete this draft?')">{% csrf_token %}<button class="btn btn-danger">Delete draft</button></form>
+    {% elif can_post and entry.status == "posted" %}
+      <form class="inline" method="post" action="{% url 'ledger:entry_reverse' entry.pk %}" onsubmit="return confirm('Create a reversing entry that cancels {{ entry }}?')">{% csrf_token %}<button class="btn btn-danger">Reverse</button></form>
+    {% endif %}
+    <button class="btn" onclick="window.print()">Print</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="grid grid-3">
+    <div><div class="muted">Narration</div><div>{{ entry.narration }}</div></div>
+    <div><div class="muted">Reference</div><div>{{ entry.reference|default:"—" }}</div></div>
+    <div><div class="muted">Payer / payee</div><div>{{ entry.payee|default:"—" }}</div></div>
+    <div><div class="muted">Created by</div><div>{{ entry.created_by|default:"—" }} · {{ entry.created_at|date:"d M Y H:i" }}</div></div>
+    <div><div class="muted">Posted by</div><div>{% if entry.posted_by %}{{ entry.posted_by }} · {{ entry.posted_at|date:"d M Y H:i" }}{% else %}—{% endif %}</div></div>
+    <div><div class="muted">Linked</div><div>
+      {% if entry.reversal_of %}Reverses <a href="{% url 'ledger:entry_detail' entry.reversal_of.pk %}">{{ entry.reversal_of }}</a>{% endif %}
+      {% if entry.status == "reversed" %}Reversed by <a href="{% url 'ledger:entry_detail' entry.reversed_by.pk %}">{{ entry.reversed_by }}</a>{% endif %}
+      {% if not entry.reversal_of and entry.status != "reversed" %}—{% endif %}
+    </div></div>
+  </div>
+</div>
+
+<div class="card flush">
+  <table class="table">
+    <thead><tr><th>Account</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+    <tbody>
+    {% for l in lines %}
+      <tr><td><a href="{% url 'reports:account_ledger' %}?account={{ l.account.pk }}">{{ l.account }}</a></td><td>{{ l.description }}</td><td class="num">{{ l.debit|money:True }}</td><td class="num">{{ l.credit|money:True }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="2">Total</td><td class="num">{{ entry.total_debit|money }}</td><td class="num">{{ entry.total_credit|money }}</td></tr></tfoot>
+  </table>
+</div>
+{% endblock %}

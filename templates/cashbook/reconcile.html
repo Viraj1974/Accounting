@@ -1,0 +1,72 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}Bank reconciliation{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Bank reconciliation</h1><div class="sub">Tick the items that appear on your bank statement.</div></div>
+</div>
+<div class="card">
+  <form class="filter-bar" method="get" onsubmit="this.action='{% url 'cashbook:reconcile' %}'+this.account.value+'/'">
+    <div class="field"><label>Bank account</label>
+      <select name="account">{% for b in banks %}<option value="{{ b.pk }}" {% if b.pk == account.pk %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+    </div>
+    <div class="field"><label>Statement date</label><input type="date" name="statement_date" value="{{ statement_date|date:'Y-m-d' }}"></div>
+    <button class="btn">Show</button>
+  </form>
+</div>
+
+<div class="grid grid-3">
+  <div class="card stat"><div class="label">Balance per books</div><div class="value">{{ book_balance|money }}</div></div>
+  <div class="card stat"><div class="label">Cleared (should match statement)</div><div class="value">{{ cleared_balance|money }}</div></div>
+  <div class="card stat"><div class="label">Statement balance</div><div class="value"><input type="number" step="0.01" class="amount" id="stmt" placeholder="Enter from statement"></div><div class="muted" id="stmt-diff"></div></div>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="statement_date" value="{{ statement_date|date:'Y-m-d' }}">
+  <div class="card flush">
+    <div style="padding:1rem 1.25rem .25rem"><h2>Unreconciled items up to {{ statement_date|date:"d M Y" }}</h2></div>
+    <table class="table">
+      <thead><tr><th style="width:40px"></th><th>Date</th><th>No.</th><th>Narration</th><th>Reference</th><th class="num">Deposits</th><th class="num">Withdrawals</th></tr></thead>
+      <tbody>
+      {% for l in pending %}
+        <tr>
+          <td><input type="checkbox" name="cleared" value="{{ l.pk }}"></td>
+          <td>{{ l.entry.date|date:"d M Y" }}</td>
+          <td><a href="{% url 'ledger:entry_detail' l.entry.pk %}">{{ l.entry.number }}</a></td>
+          <td>{{ l.entry.narration }}</td><td class="muted">{{ l.entry.reference }}</td>
+          <td class="num">{{ l.debit|money:True }}</td><td class="num">{{ l.credit|money:True }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="muted">Everything is reconciled.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if recent %}
+  <div class="card flush">
+    <div style="padding:1rem 1.25rem .25rem"><h2>Recently reconciled</h2></div>
+    <table class="table">
+      <thead><tr><th style="width:40px" title="Tick to un-reconcile">Undo</th><th>Date</th><th>No.</th><th>Narration</th><th>Reconciled on</th><th class="num">Deposits</th><th class="num">Withdrawals</th></tr></thead>
+      <tbody>
+      {% for l in recent %}
+        <tr><td><input type="checkbox" name="unclear" value="{{ l.pk }}"></td><td>{{ l.entry.date|date:"d M Y" }}</td><td>{{ l.entry.number }}</td><td>{{ l.entry.narration }}</td><td>{{ l.reconciled_on|date:"d M Y" }}</td><td class="num">{{ l.debit|money:True }}</td><td class="num">{{ l.credit|money:True }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  {% if can_post %}<div class="actions"><button class="btn btn-primary">Save reconciliation</button></div>{% endif %}
+</form>
+<script>
+  // Compare the statement balance typed in with the cleared balance.
+  document.getElementById("stmt").addEventListener("input", (e) => {
+    const cleared = {{ cleared_balance|stringformat:".2f" }};
+    const v = parseFloat(e.target.value);
+    const out = document.getElementById("stmt-diff");
+    if (isNaN(v)) { out.textContent = ""; return; }
+    const diff = Math.round((v - cleared) * 100) / 100;
+    out.textContent = diff === 0 ? "✓ Reconciled" : "Difference: " + diff.toLocaleString(undefined, {minimumFractionDigits: 2});
+    out.className = diff === 0 ? "text-success" : "text-danger";
+  });
+</script>
+{% endblock %}

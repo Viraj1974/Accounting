@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{% if entry %}Edit {{ entry }}{% else %}New journal entry{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if entry %}Edit {{ entry }}{% else %}New journal entry{% endif %}</h1><div class="sub">Save as draft to finish later, or post it to the ledger now. Posted entries cannot be edited.</div></div></div>
+<form method="post" data-journal-form data-prefix="{{ formset.prefix }}">
+  {% csrf_token %}
+  <div class="card">
+    {{ form.non_field_errors }}
+    <div class="form-grid">
+      {% include "_field.html" with field=form.date %}
+      {% include "_field.html" with field=form.voucher_type %}
+      {% include "_field.html" with field=form.reference %}
+      {% include "_field.html" with field=form.narration wide=True %}
+    </div>
+  </div>
+
+  <div class="card flush">
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}<div style="padding:1rem 1rem 0">{{ formset.non_form_errors }}</div>{% endif %}
+    <table class="table lines">
+      <thead><tr><th style="width:34%">Account</th><th>Description</th><th class="num" style="width:150px">Debit</th><th class="num" style="width:150px">Credit</th><th style="width:60px">Remove</th></tr></thead>
+      <tbody id="line-rows">
+      {% for f in formset %}
+        <tr>
+          <td>{{ f.id }}{{ f.account }}{{ f.account.errors }}{{ f.non_field_errors }}</td>
+          <td>{{ f.description }}</td>
+          <td>{{ f.debit }}</td>
+          <td>{{ f.credit }}</td>
+          <td style="text-align:center">{{ f.DELETE }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="balance-bar">
+      <button type="button" class="btn btn-sm" id="add-line" style="margin-right:auto">+ Add line</button>
+      <span>Dr <strong id="total-dr">0.00</strong></span>
+      <span>Cr <strong id="total-cr">0.00</strong></span>
+      <span id="balance-state" class="state"></span>
+    </div>
+  </div>
+  <template id="empty-line">
+    <tr>
+      <td>{{ formset.empty_form.id }}{{ formset.empty_form.account }}</td>
+      <td>{{ formset.empty_form.description }}</td>
+      <td>{{ formset.empty_form.debit }}</td>
+      <td>{{ formset.empty_form.credit }}</td>
+      <td style="text-align:center">{{ formset.empty_form.DELETE }}</td>
+    </tr>
+  </template>
+
+  <div class="actions">
+    <button class="btn btn-success" name="post" value="1">Save &amp; post</button>
+    <button class="btn" name="draft" value="1">Save as draft</button>
+    <a class="btn" href="{% if entry %}{% url 'ledger:entry_detail' entry.pk %}{% else %}{% url 'ledger:entry_list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Accounting{% endblock %}{% if current_company %} · {{ current_company.name }}{% endif %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% with url=request.resolver_match.url_name ns=request.resolver_match.namespace %}
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">A</span> Accounting</div>
+    <nav class="nav">
+      <a href="{% url 'core:dashboard' %}" class="{% if url == 'dashboard' %}active{% endif %}"><span class="icon">▦</span> Dashboard</a>
+
+      <div class="nav-section">Cash book</div>
+      <a href="{% url 'cashbook:cash_book' %}" class="{% if url == 'cash_book' %}active{% endif %}"><span class="icon">₪</span> Cash &amp; bank book</a>
+      {% if can_post %}
+      <a href="{% url 'cashbook:voucher_new' 'receipt' %}" class="{% if request.path|slice:'-8:' == 'receipt/' %}active{% endif %}"><span class="icon">↓</span> Receipt</a>
+      <a href="{% url 'cashbook:voucher_new' 'payment' %}" class="{% if request.path|slice:'-8:' == 'payment/' %}active{% endif %}"><span class="icon">↑</span> Payment</a>
+      <a href="{% url 'cashbook:voucher_new' 'contra' %}" class="{% if request.path|slice:'-7:' == 'contra/' %}active{% endif %}"><span class="icon">⇄</span> Transfer</a>
+      {% endif %}
+      <a href="{% url 'cashbook:reconcile' %}" class="{% if url == 'reconcile' or url == 'reconcile_account' %}active{% endif %}"><span class="icon">✓</span> Bank reconciliation</a>
+
+      <div class="nav-section">Ledger</div>
+      <a href="{% url 'ledger:entry_list' %}" class="{% if ns == 'ledger' and 'entr' in url %}active{% endif %}"><span class="icon">≡</span> Journal entries</a>
+      <a href="{% url 'ledger:account_list' %}" class="{% if ns == 'ledger' and 'account' in url %}active{% endif %}"><span class="icon">☰</span> Chart of accounts</a>
+
+      <div class="nav-section">Reports</div>
+      <a href="{% url 'reports:trial_balance' %}" class="{% if url == 'trial_balance' %}active{% endif %}"><span class="icon">⚖</span> Trial balance</a>
+      <a href="{% url 'reports:account_ledger' %}" class="{% if url == 'account_ledger' %}active{% endif %}"><span class="icon">▤</span> Account ledger</a>
+      <a href="{% url 'reports:profit_and_loss' %}" class="{% if url == 'profit_and_loss' %}active{% endif %}"><span class="icon">↗</span> Profit &amp; loss</a>
+      <a href="{% url 'reports:balance_sheet' %}" class="{% if url == 'balance_sheet' %}active{% endif %}"><span class="icon">◫</span> Balance sheet</a>
+
+      {% if user.is_staff %}
+      <div class="nav-section">Administration</div>
+      <a href="{% url 'core:company_list' %}" class="{% if url == 'company_list' or url == 'company_new' %}active{% endif %}"><span class="icon">⌂</span> Companies</a>
+      <a href="{% url 'admin:index' %}"><span class="icon">⚙</span> Admin site</a>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="company-switch">
+        {% if user_companies|length > 1 %}
+          <form method="post" id="switch-form" class="inline" action="">
+            {% csrf_token %}
+            <select aria-label="Company" onchange="this.form.action='/companies/'+this.value+'/switch/'; this.form.submit();">
+              {% if not current_company %}<option value="" disabled selected>Choose a company…</option>{% endif %}
+              {% for c in user_companies %}
+                <option value="{{ c.pk }}" {% if c.pk == current_company.pk %}selected{% endif %}>{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        {% elif current_company %}
+          <span class="company-badge">{{ current_company.name }}</span>
+        {% endif %}
+        {% if current_membership %}<span class="badge">{{ current_membership.get_role_display }}</span>{% endif %}
+      </div>
+      <div class="user-menu">
+        <span>{{ user }}</span>
+        <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button class="btn btn-sm">Log out</button></form>
+      </div>
+    </header>
+
+    <main class="content">
+      {% if messages %}
+        <ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endwith %}
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

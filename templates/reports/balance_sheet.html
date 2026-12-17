@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}Balance sheet{% endblock %}
+{% block content %}
+<div class="page-head no-print"><h1>Balance sheet</h1><button class="btn" onclick="window.print()">Print</button></div>
+<div class="card no-print"><form class="filter-bar" method="get">{% include "_field.html" with field=form.date_to %}<button class="btn">Show</button></form></div>
+<div class="card statement">
+  <div class="statement-head"><div class="title">{{ current_company.name }}</div><div>Statement of Financial Position</div><div class="muted">As at {{ date_to|date:"d F Y" }}</div></div>
+  <table class="table">
+    <tbody>
+      <tr class="group-row"><td colspan="2">Assets</td></tr>
+      {% for r in assets %}<tr><td style="padding-left:1.75rem">{{ r.account.name }} <span class="muted">· {{ r.group }}</span></td><td class="num">{{ r.amount|money }}</td></tr>{% endfor %}
+      <tr class="subtotal"><td>Total assets</td><td class="num">{{ total_assets|money }}</td></tr>
+
+      <tr class="group-row"><td colspan="2">Liabilities</td></tr>
+      {% for r in liabilities %}<tr><td style="padding-left:1.75rem">{{ r.account.name }}</td><td class="num">{{ r.amount|money }}</td></tr>{% empty %}<tr><td class="muted" style="padding-left:1.75rem">None</td><td></td></tr>{% endfor %}
+      <tr class="subtotal"><td>Total liabilities</td><td class="num">{{ total_liabilities|money }}</td></tr>
+
+      <tr class="group-row"><td colspan="2">Equity</td></tr>
+      {% for r in equity %}<tr><td style="padding-left:1.75rem">{{ r.account.name }}</td><td class="num">{{ r.amount|money }}</td></tr>{% endfor %}
+      <tr><td style="padding-left:1.75rem">Current profit / (loss)</td><td class="num">{{ current_profit|money }}</td></tr>
+      <tr class="subtotal"><td>Total equity</td><td class="num">{{ total_equity_with_profit|money }}</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total equity &amp; liabilities {% if total_assets == total_equity_and_liabilities %}<span class="text-success">✓</span>{% else %}<span class="text-danger">✗ does not agree</span>{% endif %}</td><td class="num">{{ total_equity_and_liabilities|money }}</td></tr></tfoot>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}Profit & loss{% endblock %}
+{% block content %}
+<div class="page-head no-print"><h1>Profit &amp; loss</h1><button class="btn" onclick="window.print()">Print</button></div>
+<div class="card no-print"><form class="filter-bar" method="get">{% include "_field.html" with field=form.date_from %}{% include "_field.html" with field=form.date_to %}<button class="btn">Show</button></form></div>
+<div class="card statement">
+  <div class="statement-head"><div class="title">{{ current_company.name }}</div><div>Statement of Profit or Loss</div><div class="muted">For the period {{ rng.date_from|date:"d M Y" }} to {{ rng.date_to|date:"d M Y" }}</div></div>
+  <table class="table">
+    <tbody>
+      <tr class="group-row"><td colspan="2">Income</td></tr>
+      {% for r in income %}<tr><td style="padding-left:1.75rem">{{ r.account.name }}</td><td class="num">{{ r.amount|money }}</td></tr>{% endfor %}
+      <tr class="subtotal"><td>Total income</td><td class="num">{{ total_income|money }}</td></tr>
+      <tr class="group-row"><td colspan="2">Expenses</td></tr>
+      {% for r in expenses %}<tr><td style="padding-left:1.75rem">{{ r.account.name }} <span class="muted">· {{ r.group }}</span></td><td class="num">{{ r.amount|money }}</td></tr>{% endfor %}
+      <tr class="subtotal"><td>Total expenses</td><td class="num">{{ total_expenses|money }}</td></tr>
+    </tbody>
+    <tfoot><tr><td>{% if net_profit >= 0 %}Net profit{% else %}Net loss{% endif %}</td><td class="num {% if net_profit < 0 %}text-danger{% endif %}">{{ net_profit|money }}</td></tr></tfoot>
+  </table>
+</div>
+{% endblock %}

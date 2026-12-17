@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}Account ledger{% endblock %}
+{% block content %}
+<div class="page-head no-print"><h1>Account ledger</h1><button class="btn" onclick="window.print()">Print</button></div>
+<div class="card no-print">
+  <form class="filter-bar" method="get">
+    <div class="field" style="min-width:280px"><label>Account</label>
+      <select name="account"><option value="">— choose —</option>{% for a in accounts %}<option value="{{ a.pk }}" {% if a.pk == account.pk %}selected{% endif %}>{{ a }}</option>{% endfor %}</select>
+    </div>
+    {% include "_field.html" with field=form.date_from %}
+    {% include "_field.html" with field=form.date_to %}
+    <button class="btn">Show</button>
+  </form>
+</div>
+{% if account %}
+<div class="card">
+  <div class="statement-head"><div class="title">{{ current_company.name }}</div><div>{{ account }}</div><div class="muted">{{ rng.date_from|date:"d M Y" }} to {{ rng.date_to|date:"d M Y" }}</div></div>
+  <table class="table">
+    <thead><tr><th>Date</th><th>No.</th><th>Narration</th><th>Reference</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead>
+    <tbody>
+      <tr class="group-row"><td colspan="6">Opening balance</td><td class="num">{{ opening|money }}</td></tr>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.entry.date|date:"d M Y" }}</td><td><a href="{% url 'ledger:entry_detail' r.entry.pk %}">{{ r.entry.number }}</a></td>
+        <td>{{ r.entry.narration }}{% if r.line.description %}<div class="muted">{{ r.line.description }}</div>{% endif %}</td>
+        <td class="muted">{{ r.entry.reference }}</td>
+        <td class="num">{{ r.line.debit|money:True }}</td><td class="num">{{ r.line.credit|money:True }}</td><td class="num">{{ r.balance|money }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="muted">No transactions in this period.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="6">Closing balance</td><td class="num">{{ closing|money }}</td></tr></tfoot>
+  </table>
+  <p class="muted">Balances are shown on the account's normal side (debit for assets and expenses, credit for liabilities, equity and income). Brackets mean the opposite side.</p>
+</div>
+{% endif %}
+{% endblock %}

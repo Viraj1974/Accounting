@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}Cash book{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Cash &amp; bank book</h1>{% if account %}<div class="sub">{{ account }} · {{ params.date_from|date:"d M Y" }} to {{ params.date_to|date:"d M Y" }}</div>{% endif %}</div>
+  <div class="actions no-print">
+    {% if can_post %}
+    <a class="btn btn-success" href="{% url 'cashbook:voucher_new' 'receipt' %}">+ Receipt</a>
+    <a class="btn btn-primary" href="{% url 'cashbook:voucher_new' 'payment' %}">+ Payment</a>
+    {% endif %}
+    <button class="btn" onclick="window.print()">Print</button>
+  </div>
+</div>
+<div class="card no-print">
+  <form class="filter-bar" method="get">
+    {% include "_field.html" with field=form.account %}
+    {% include "_field.html" with field=form.date_from %}
+    {% include "_field.html" with field=form.date_to %}
+    <button class="btn">Show</button>
+  </form>
+</div>
+{% if account %}
+<div class="card flush">
+  <table class="table">
+    <thead><tr><th>Date</th><th>No.</th><th>Particulars</th><th>Reference</th><th class="num">Receipts (Dr)</th><th class="num">Payments (Cr)</th><th class="num">Balance</th><th>Rec.</th></tr></thead>
+    <tbody>
+      <tr class="group-row"><td colspan="6">Opening balance</td><td class="num">{{ opening|money }}</td><td></td></tr>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.entry.date|date:"d M Y" }}</td>
+        <td><a href="{% url 'ledger:entry_detail' r.entry.pk %}">{{ r.entry.number }}</a></td>
+        <td>{{ r.entry.narration }}<div class="muted">{% for o in r.others %}{{ o.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if r.entry.payee %} · {{ r.entry.payee }}{% endif %}</div></td>
+        <td class="muted">{{ r.entry.reference }}</td>
+        <td class="num">{{ r.line.debit|money:True }}</td>
+        <td class="num">{{ r.line.credit|money:True }}</td>
+        <td class="num">{{ r.balance|money }}</td>
+        <td>{% if r.line.reconciled_on %}<span class="text-success" title="Reconciled {{ r.line.reconciled_on }}">✓</span>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="muted">No transactions in this period.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="6">Closing balance</td><td class="num">{{ closing|money }}</td><td></td></tr></tfoot>
+  </table>
+</div>
+{% else %}
+<div class="card muted">No bank or cash accounts. Tick "Is bank" or "Is cash" on an account in the chart of accounts.</div>
+{% endif %}
+{% endblock %}

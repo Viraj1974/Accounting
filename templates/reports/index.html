@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Reports</h1></div>
+<div class="report-links">
+  <a class="card report-link" href="{% url 'reports:trial_balance' %}"><strong>Trial balance</strong><span class="muted">All account balances; debits must equal credits.</span></a>
+  <a class="card report-link" href="{% url 'reports:account_ledger' %}"><strong>Account ledger</strong><span class="muted">Every transaction on one account, with running balance.</span></a>
+  <a class="card report-link" href="{% url 'reports:profit_and_loss' %}"><strong>Profit &amp; loss</strong><span class="muted">Income less expenses for a period.</span></a>
+  <a class="card report-link" href="{% url 'reports:balance_sheet' %}"><strong>Balance sheet</strong><span class="muted">Assets, liabilities and equity at a date.</span></a>
+  <a class="card report-link" href="{% url 'cashbook:cash_book' %}"><strong>Cash &amp; bank book</strong><span class="muted">Receipts and payments with running balance.</span></a>
+</div>
+{% endblock %}

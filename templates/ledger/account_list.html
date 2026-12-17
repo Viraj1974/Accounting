@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}Chart of accounts{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Chart of accounts</h1><div class="sub">Group accounts (bold) organise the chart; entries are posted to the accounts under them.</div></div>
+  {% if can_post %}<a class="btn btn-primary" href="{% url 'ledger:account_new' %}">+ New account</a>{% endif %}
+</div>
+{% for label, accounts in groups %}
+<div class="card flush">
+  <table class="table">
+    <thead><tr><th style="width:110px">Code</th><th>{{ label }}</th><th>Flags</th><th class="num">Balance</th><th></th></tr></thead>
+    <tbody>
+    {% for a in accounts %}
+      <tr class="{% if a.is_group %}group-row{% endif %}">
+        <td>{{ a.code }}</td>
+        <td><span style="padding-left:{{ a.depth|indent }}">{{ a.name }}</span>{% if not a.is_active %} <span class="badge">inactive</span>{% endif %}</td>
+        <td>{% if a.is_bank %}<span class="badge type">Bank</span>{% endif %}{% if a.is_cash %}<span class="badge type">Cash</span>{% endif %}</td>
+        <td class="num">{% if not a.is_group %}<a href="{% url 'reports:account_ledger' %}?account={{ a.pk }}">{{ a.balance|money }}</a>{% endif %}</td>
+        <td class="num">{% if can_post %}<a class="btn btn-sm" href="{% url 'ledger:account_edit' a.pk %}">Edit</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+{% endblock %}

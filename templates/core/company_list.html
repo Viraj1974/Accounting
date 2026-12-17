@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Companies{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Companies (clients)</h1><div class="sub">Add users to a company in the admin site under Users or Companies.</div></div>
+  <a class="btn btn-primary" href="{% url 'core:company_new' %}">+ New company</a>
+</div>
+<div class="card flush">
+  <table class="table">
+    <thead><tr><th>Name</th><th>Code</th><th>Currency</th><th>Users</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for c in companies %}
+      <tr>
+        <td>{{ c.name }}</td><td>{{ c.code|upper }}</td><td>{{ c.base_currency }}</td><td>{{ c.users }}</td>
+        <td>{% if c.is_active %}<span class="badge posted">Active</span>{% else %}<span class="badge">Inactive</span>{% endif %}</td>
+        <td class="num"><a class="btn btn-sm" href="{% url 'admin:core_company_change' c.pk %}">Manage</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

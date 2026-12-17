@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ title }}</h1>
+    <div class="sub">
+      {% if kind == "receipt" %}Money coming in: debits the bank/cash account, credits the income or other account.
+      {% elif kind == "payment" %}Money going out: credits the bank/cash account, debits the expense or other account.
+      {% else %}Move money between bank and cash accounts (e.g. cash deposit, withdrawal).{% endif %}
+    </div>
+  </div>
+</div>
+<div class="card" style="max-width:860px">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="form-grid">
+      {% include "_field.html" with field=form.date %}
+      {% include "_field.html" with field=form.amount %}
+      {% include "_field.html" with field=form.cash_account %}
+      {% include "_field.html" with field=form.counter_account %}
+      {% if kind != "contra" %}{% include "_field.html" with field=form.payee %}{% endif %}
+      {% include "_field.html" with field=form.reference %}
+      {% include "_field.html" with field=form.narration wide=True %}
+    </div>
+    <div class="actions">
+      <button class="btn btn-success">Save &amp; post</button>
+      <button class="btn" name="add_another" value="1">Save &amp; add another</button>
+      <a class="btn" href="{% url 'cashbook:cash_book' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
